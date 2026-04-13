@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portal Belajar — AkademiPro</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --brand:#1a6b4a;--brand2:#2d9668;--brand-light:#e8f5ee;--brand-mid:#9FE1CB;
+  --accent:#f0a500;
+  --text:#121c17;--text-mid:#4a6055;--text-light:#8fa89d;
+  --bg:#f5f9f7;--white:#ffffff;--border:#d8e8e1;
+  --radius:14px;--radius-sm:8px;--shadow:0 2px 16px rgba(26,107,74,0.08);
+  --font-h:'Sora',sans-serif;--font-b:'DM Sans',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-b);background:var(--bg);color:var(--text);line-height:1.6}
+
+/* LOGIN */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(135deg,var(--brand) 0%,#0f4a33 100%)}
+.login-box{background:var(--white);border-radius:var(--radius);padding:36px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,0.2)}
+.login-logo{font-family:var(--font-h);font-size:22px;font-weight:700;color:var(--brand);margin-bottom:4px}
+.login-logo span{color:var(--accent)}
+.login-sub{font-size:13px;color:var(--text-light);margin-bottom:24px}
+.login-box h2{font-family:var(--font-h);font-size:17px;font-weight:600;margin-bottom:18px}
+.login-box input{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;font-family:var(--font-b);margin-bottom:12px;outline:none;transition:border-color 0.2s}
+.login-box input:focus{border-color:var(--brand)}
+.login-btn{width:100%;background:var(--brand);color:#fff;border:none;padding:12px;border-radius:var(--radius-sm);font-size:14px;font-weight:600;cursor:pointer;font-family:var(--font-b);transition:background 0.2s}
+.login-btn:hover{background:var(--brand2)}
+.login-error{font-size:12px;color:#e05252;margin-top:8px;display:none;text-align:center}
+.login-help{font-size:11px;color:var(--text-light);text-align:center;margin-top:14px}
+.login-help a{color:var(--brand)}
+
+/* LAYOUT */
+.app-layout{display:none;height:100vh;overflow:hidden}
+.app-layout.open{display:flex}
+.sidebar{width:260px;background:var(--white);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;flex-shrink:0;transition:transform 0.3s}
+.sidebar-top{padding:18px 16px;border-bottom:1px solid var(--border)}
+.sidebar-brand{font-family:var(--font-h);font-size:14px;font-weight:700;color:var(--brand);margin-bottom:10px}
+.sidebar-brand span{color:var(--accent)}
+.user-info{display:flex;align-items:center;gap:10px}
+.user-avatar{width:36px;height:36px;border-radius:50%;background:var(--brand-light);color:var(--brand);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:var(--font-h)}
+.user-name{font-size:13px;font-weight:600}
+.user-course{font-size:11px;color:var(--text-light)}
+
+.progress-section{padding:14px 16px;border-bottom:1px solid var(--border)}
+.progress-label{display:flex;justify-content:space-between;font-size:11px;color:var(--text-light);margin-bottom:6px}
+.progress-bar-bg{background:var(--border);border-radius:4px;height:5px}
+.progress-bar-fill{height:5px;border-radius:4px;background:linear-gradient(90deg,var(--brand),var(--brand2));transition:width 0.5s}
+
+.module-list{flex:1;padding:12px 8px;overflow-y:auto}
+.module-section-label{font-size:10px;font-weight:700;color:var(--text-light);text-transform:uppercase;letter-spacing:1.5px;padding:8px 8px 4px}
+.module-item{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:var(--radius-sm);cursor:pointer;transition:all 0.15s;margin-bottom:2px}
+.module-item:hover{background:var(--bg)}
+.module-item.active{background:var(--brand-light)}
+.module-item.locked{opacity:0.45;cursor:not-allowed}
+.m-icon{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;background:var(--bg);color:var(--text-light)}
+.module-item.done .m-icon{background:var(--brand-light);color:var(--brand)}
+.module-item.active .m-icon{background:var(--brand);color:#fff}
+.m-text{flex:1;min-width:0}
+.m-title{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-dur{font-size:10px;color:var(--text-light)}
+.module-item.active .m-title{color:var(--brand);font-weight:600}
+
+.sidebar-bottom{padding:14px 16px;border-top:1px solid var(--border)}
+.exp-badge{background:var(--brand-light);border-radius:var(--radius-sm);padding:8px 12px;font-size:11px;color:var(--text-mid)}
+.exp-badge strong{color:var(--brand);display:block;font-size:13px}
+
+/* MAIN */
+.main-area{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.main-topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;background:var(--white);border-bottom:1px solid var(--border);flex-shrink:0}
+.topbar-breadcrumb{font-size:13px;color:var(--text-light)}
+.topbar-breadcrumb strong{color:var(--text)}
+.topbar-right{display:flex;gap:10px;align-items:center}
+.hamburger{display:none;background:none;border:none;font-size:18px;cursor:pointer}
+.logout-link{font-size:12px;color:var(--text-light);background:none;border:1px solid var(--border);padding:6px 14px;border-radius:20px;cursor:pointer;font-family:var(--font-b)}
+
+.content-area{flex:1;padding:28px 32px;max-width:860px;width:100%}
+@media(max-width:768px){.content-area{padding:20px 16px}.sidebar{position:fixed;inset:0 auto 0 0;z-index:100;transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.hamburger{display:block}.app-layout.open{display:block}}
+
+/* CONTENT */
+.module-header{margin-bottom:24px}
+.module-number{font-size:11px;font-weight:700;color:var(--brand);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px}
+.module-title-big{font-family:var(--font-h);font-size:24px;font-weight:700;margin-bottom:8px}
+.module-meta-row{display:flex;gap:16px;font-size:12px;color:var(--text-light)}
+.module-meta-item{display:flex;align-items:center;gap:4px}
+
+/* CONTENT TABS */
+.content-tabs{display:flex;gap:6px;margin-bottom:20px;border-bottom:1px solid var(--border);padding-bottom:0}
+.ctab{padding:8px 16px;font-size:13px;font-weight:500;cursor:pointer;border:none;background:none;color:var(--text-light);border-bottom:2px solid transparent;margin-bottom:-1px;font-family:var(--font-b);transition:all 0.2s}
+.ctab.active{color:var(--brand);border-bottom-color:var(--brand)}
+.ctab:hover:not(.active){color:var(--text)}
+
+/* VIDEO */
+.video-embed-wrap{width:100%;aspect-ratio:16/9;background:linear-gradient(135deg,#0a3d26,#1a6b4a);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;margin-bottom:16px;position:relative;overflow:hidden}
+.video-embed-wrap iframe{width:100%;height:100%;border:none;border-radius:var(--radius)}
+.video-placeholder-inner{text-align:center;color:#fff}
+.play-circle{width:64px;height:64px;background:rgba(255,255,255,0.15);border:2px solid rgba(255,255,255,0.3);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:22px;cursor:pointer;transition:background 0.2s}
+.play-circle:hover{background:rgba(255,255,255,0.25)}
+.video-note{font-size:12px;color:var(--text-light);padding:12px;background:var(--brand-light);border-radius:var(--radius-sm);margin-bottom:16px}
+
+/* PDF */
+.pdf-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:20px;display:flex;align-items:center;gap:16px;margin-bottom:12px;transition:box-shadow 0.2s}
+.pdf-card:hover{box-shadow:var(--shadow)}
+.pdf-icon{width:44px;height:52px;background:linear-gradient(135deg,#e05252,#c03c3c);border-radius:6px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;flex-shrink:0}
+.pdf-info{flex:1}
+.pdf-name{font-size:14px;font-weight:600;margin-bottom:2px}
+.pdf-meta{font-size:12px;color:var(--text-light)}
+.btn-dl{background:var(--brand);color:#fff;border:none;padding:8px 18px;border-radius:var(--radius-sm);font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font-b);text-decoration:none;display:inline-block}
+
+/* TEKS */
+.teks-content{font-size:15px;line-height:1.8;color:var(--text)}
+.teks-content h3{font-family:var(--font-h);font-size:17px;font-weight:600;margin:20px 0 10px;color:var(--text)}
+.teks-content h3:first-child{margin-top:0}
+.teks-content p{margin-bottom:14px}
+.teks-content ul{margin:0 0 14px 20px}
+.teks-content li{margin-bottom:6px}
+.teks-content .highlight{background:var(--brand-light);border-left:3px solid var(--brand);padding:12px 16px;border-radius:0 var(--radius-sm) var(--radius-sm) 0;margin:16px 0}
+
+/* QUIZ */
+.quiz-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px}
+.quiz-q{font-size:15px;font-weight:500;margin-bottom:16px}
+.quiz-opt{display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
+.q-opt-btn{padding:12px 16px;border:1.5px solid var(--border);border-radius:var(--radius-sm);text-align:left;cursor:pointer;font-size:14px;font-family:var(--font-b);background:var(--white);transition:all 0.15s;color:var(--text)}
+.q-opt-btn:hover{border-color:var(--brand);background:var(--brand-light)}
+.q-opt-btn.correct{border-color:var(--brand);background:var(--brand-light);color:var(--brand)}
+.q-opt-btn.wrong{border-color:#e05252;background:#ffeaea;color:#e05252}
+
+/* NAVIGATION FOOTER */
+.content-nav{display:flex;justify-content:space-between;align-items:center;margin-top:32px;padding-top:24px;border-top:1px solid var(--border)}
+.btn-prev{background:var(--white);color:var(--text-mid);border:1.5px solid var(--border);padding:10px 24px;border-radius:30px;font-size:14px;font-weight:600;cursor:pointer;font-family:var(--font-b);transition:all 0.2s}
+.btn-prev:hover{border-color:var(--text-mid);color:var(--text)}
+.btn-next-mod{background:var(--brand);color:#fff;border:none;padding:10px 28px;border-radius:30px;font-size:14px;font-weight:600;cursor:pointer;font-family:var(--font-b);transition:background 0.2s}
+.btn-next-mod:hover{background:var(--brand2)}
+
+/* COMPLETION */
+.completion-badge{display:flex;align-items:center;gap:8px;background:var(--brand-light);border:1px solid var(--brand-mid);border-radius:var(--radius-sm);padding:10px 16px;margin-bottom:16px}
+.completion-badge span{font-size:13px;color:var(--brand);font-weight:500}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SISWA -->
+<div class="login-wrap" id="loginWrap">
+  <div class="login-box">
+    <div class="login-logo">Akademi<span>Pro</span></div>
+    <div class="login-sub">Portal Belajar Siswa</div>
+    <h2>Masuk ke Akun Belajar</h2>
+    <input type="email" id="loginEmail" placeholder="Email pendaftaran">
+    <input type="text" id="loginToken" placeholder="Token akses (cek email kamu)" onkeyup="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" onclick="doLogin()">Mulai Belajar →</button>
+    <div class="login-error" id="loginErr">Email atau token tidak valid. Cek email dari kami.</div>
+    <div class="login-help">Belum punya akses? <a href="index.html">Daftar kursus di sini</a></div>
+    <div class="login-help" style="margin-top:6px">Demo: email <strong>demo@akademi.id</strong> / token <strong>DEMO2025</strong></div>
+  </div>
+</div>
+
+<!-- APP PORTAL -->
+<div class="app-layout" id="appLayout">
+
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-top">
+      <div class="sidebar-brand">Akademi<span>Pro</span></div>
+      <div class="user-info">
+        <div class="user-avatar" id="userAvatar">RK</div>
+        <div>
+          <div class="user-name" id="userName">Rina Kusuma</div>
+          <div class="user-course" id="userCourse">UI/UX Design Bootcamp</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="progress-section">
+      <div class="progress-label"><span>Progress Belajar</span><span id="progressText">4 / 10 modul</span></div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressBar" style="width:40%"></div></div>
+    </div>
+
+    <div class="module-list" id="moduleList"></div>
+
+    <div class="sidebar-bottom">
+      <div class="exp-badge">
+        <strong id="expDate">Akses s.d. 31 Des 2025</strong>
+        Akses berlaku — selamat belajar!
+      </div>
+    </div>
+  </div>
+
+  <div class="main-area">
+    <div class="main-topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="hamburger" onclick="toggleSidebar()">☰</button>
+        <div class="topbar-breadcrumb"><strong id="currentModuleTitle">Modul 1</strong></div>
+      </div>
+      <div class="topbar-right">
+        <button class="logout-link" onclick="doLogout()">Keluar</button>
+      </div>
+    </div>
+
+    <div class="content-area" id="contentArea">
+      <!-- diisi JS -->
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// KONFIGURASI
+// ============================================================
+const CONFIG = {
+  brandName: "AkademiPro",
+  scriptUrl: "https://script.google.com/macros/s/AKfycbyB9e9x_xpYV7uKYTiLUKUSKqoASNmis2A5vL5W8SKLoEwukp7fzbCyr7RH8Ie1InUQ4Q/exec",
+  demoEmail: "demo@akademi.id",
+  demoToken: "DEMO2025"
+};
+
+// Data materi — akan diambil dari Google Sheets
+// Format: setiap modul punya konten video (url YouTube embed), pdf (url), dan teks (html)
+const DEMO_USER = {
+  nama: "Rina Kusuma",
+  email: "demo@akademi.id",
+  kursus: "UI/UX Design Bootcamp",
+  expDate: "31 Des 2025",
+  progress: [true, true, true, true, false, false, false, false, false, false]
+};
+
+const MODULES = [
+  {
+    id:1, title:"Pengantar UI/UX Design", durasi:"24 min", section:"Dasar-Dasar",
+    video:{ url:"https://www.youtube.com/embed/dQw4w9WgXcQ", caption:"Pengantar UI/UX Design — 24:37" },
+    pdf:{ nama:"Slide Modul 1 — Pengantar.pdf", url:"#", ukuran:"2.4 MB", hal:18 },
+    teks:`<h3>Apa itu UI/UX Design?</h3>
+<p><strong>UI (User Interface)</strong> adalah tampilan visual sebuah produk digital — tombol, warna, tipografi, tata letak. <strong>UX (User Experience)</strong> adalah keseluruhan pengalaman pengguna saat berinteraksi dengan produk.</p>
+<div class="highlight">Seorang UI/UX Designer bertugas memastikan produk tidak hanya terlihat menarik, tetapi juga mudah digunakan dan memberikan solusi nyata bagi pengguna.</div>
+<h3>Mengapa UI/UX Penting?</h3>
+<ul><li>Pengguna menghabiskan rata-rata <strong>5–7 detik</strong> menilai sebuah produk digital</li><li>UX yang baik meningkatkan konversi hingga <strong>200–400%</strong></li><li>Biaya memperbaiki desain di akhir pengembangan <strong>100x lebih mahal</strong> daripada di awal</li></ul>
+<h3>Perbedaan UI dan UX</h3>
+<p>Analogi sederhana: jika sebuah website adalah rumah, UX adalah arsitek yang merancang alur dan fungsi setiap ruangan, sementara UI adalah interior designer yang membuat ruangan tersebut indah dan nyaman.</p>`
+  },
+  {
+    id:2, title:"Design Thinking Process", durasi:"31 min", section:"Dasar-Dasar",
+    video:{ url:"", caption:"Design Thinking 5 Tahap — 31:20" },
+    pdf:{ nama:"Slide Modul 2 — Design Thinking.pdf", url:"#", ukuran:"3.1 MB", hal:24 },
+    teks:`<h3>5 Tahap Design Thinking</h3>
+<p>Design Thinking adalah metodologi human-centered untuk memecahkan masalah kompleks dengan pendekatan yang empatis dan iteratif.</p>
+<ul><li><strong>Empathize</strong> — Pahami pengguna lewat riset dan observasi</li><li><strong>Define</strong> — Rumuskan masalah utama yang perlu diselesaikan</li><li><strong>Ideate</strong> — Brainstorm sebanyak mungkin solusi</li><li><strong>Prototype</strong> — Buat versi kasar dari solusi terbaik</li><li><strong>Test</strong> — Uji dengan pengguna nyata, iterasi</li></ul>
+<div class="highlight">Design Thinking bukan proses linear — kamu bisa melompat balik ke tahap mana pun saat mendapat insight baru.</div>`
+  },
+  {
+    id:3, title:"User Research Methods", durasi:"42 min", section:"Riset & Analisis",
+    video:{ url:"", caption:"User Research Methods — 42:15" },
+    pdf:{ nama:"Template Interview Script.pdf", url:"#", ukuran:"1.2 MB", hal:8 },
+    teks:`<h3>Mengapa Riset Pengguna Penting?</h3>
+<p>Riset pengguna membantu kamu memvalidasi asumsi dan membangun produk yang benar-benar dibutuhkan, bukan produk yang kamu kira dibutuhkan.</p>
+<h3>Metode Riset Populer</h3>
+<ul><li><strong>User Interview</strong> — Wawancara 1:1 untuk menggali insight mendalam</li><li><strong>Survey</strong> — Kumpulkan data kuantitatif dari banyak responden</li><li><strong>Usability Testing</strong> — Amati pengguna menggunakan produkmu</li><li><strong>Card Sorting</strong> — Pahami mental model pengguna terkait informasi</li><li><strong>Heatmap & Analytics</strong> — Data perilaku pengguna di produk existing</li></ul>`
+  },
+  {
+    id:4, title:"Wireframing dengan Figma", durasi:"55 min", section:"Riset & Analisis",
+    video:{ url:"", caption:"Wireframing Figma — 55:00" },
+    pdf:{ nama:"Template Wireframe Kit.pdf", url:"#", ukuran:"5.6 MB", hal:32 },
+    teks:`<h3>Apa itu Wireframe?</h3>
+<p>Wireframe adalah sketsa kasar dari antarmuka — fokus pada struktur dan fungsi, bukan estetika. Ibarat blueprint sebuah bangunan sebelum dicat dan didekorasi.</p>
+<h3>Low vs High Fidelity</h3>
+<ul><li><strong>Low Fidelity</strong> — Sketsa tangan atau grayscale digital, cepat dan murah</li><li><strong>High Fidelity</strong> — Mendekati tampilan final, biasanya setelah riset selesai</li></ul>`
+  },
+  {
+    id:5, title:"Prototyping & Interaction", durasi:"48 min", section:"Design & Prototyping",
+    video:{ url:"", caption:"Prototyping di Figma — 48:22" },
+    pdf:{ nama:"Slide Modul 5 — Prototyping.pdf", url:"#", ukuran:"4.2 MB", hal:28 },
+    teks:`<h3>Prototype vs Mockup</h3>
+<p>Mockup adalah representasi statis tampilan final, sedangkan prototype memiliki interaksi — pengguna bisa mengklik, scroll, dan menavigasi seperti produk nyata.</p>
+<div class="highlight">Tujuan prototype bukan membuat produk sempurna, tapi mendapatkan feedback secepat mungkin dengan biaya seminimal mungkin.</div>`
+  },
+  { id:6, title:"Visual Design Principles", durasi:"38 min", section:"Design & Prototyping", locked:true, video:{url:"",caption:""}, pdf:{nama:"",url:"",ukuran:"",hal:0}, teks:"" },
+  { id:7, title:"Usability Testing", durasi:"35 min", section:"Testing & Evaluasi", locked:true, video:{url:"",caption:""}, pdf:{nama:"",url:"",ukuran:"",hal:0}, teks:"" },
+  { id:8, title:"Accessibility Design", durasi:"28 min", section:"Testing & Evaluasi", locked:true, video:{url:"",caption:""}, pdf:{nama:"",url:"",ukuran:"",hal:0}, teks:"" },
+  { id:9, title:"Design Handoff ke Developer", durasi:"30 min", section:"Finishing", locked:true, video:{url:"",caption:""}, pdf:{nama:"",url:"",ukuran:"",hal:0}, teks:"" },
+  { id:10, title:"Final Project & Portofolio", durasi:"60 min", section:"Finishing", locked:true, video:{url:"",caption:""}, pdf:{nama:"",url:"",ukuran:"",hal:0}, teks:"" }
+];
+
+let currentUser = null;
+let currentModule = 0;
+let currentTab = 'video';
+let progress = [...DEMO_USER.progress];
+
+// ---- LOGIN ----
+function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const token = document.getElementById('loginToken').value.trim().toUpperCase();
+
+  // Demo login
+  if (email === CONFIG.demoEmail.toLowerCase() && token === CONFIG.demoToken) {
+    currentUser = { ...DEMO_USER };
+    initApp();
+    return;
+  }
+
+  // Login via Apps Script
+  if (CONFIG.scriptUrl && !CONFIG.scriptUrl.includes('YOUR_SCRIPT_ID')) {
+    fetch(`${CONFIG.scriptUrl}?action=checkAccess&email=${encodeURIComponent(email)}&token=${encodeURIComponent(token)}`)
+      .then(r => r.json())
+      .then(data => {
+        if (data && data.valid) {
+          currentUser = data.user;
+          initApp();
+        } else {
+          document.getElementById('loginErr').style.display = 'block';
+        }
+      })
+      .catch(() => { document.getElementById('loginErr').style.display = 'block'; });
+  } else {
+    document.getElementById('loginErr').style.display = 'block';
+  }
+}
+
+function doLogout() {
+  currentUser = null;
+  document.getElementById('appLayout').classList.remove('open');
+  document.getElementById('loginWrap').style.display = 'flex';
+  document.getElementById('loginEmail').value = '';
+  document.getElementById('loginToken').value = '';
+  document.getElementById('loginErr').style.display = 'none';
+}
+
+// ---- INIT ----
+function initApp() {
+  document.getElementById('loginWrap').style.display = 'none';
+  document.getElementById('appLayout').classList.add('open');
+
+  const initials = currentUser.nama.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+  document.getElementById('userAvatar').textContent = initials;
+  document.getElementById('userName').textContent = currentUser.nama;
+  document.getElementById('userCourse').textContent = currentUser.kursus;
+  document.getElementById('expDate').textContent = 'Akses s.d. ' + currentUser.expDate;
+
+  progress = [...currentUser.progress];
+  updateProgressUI();
+  renderModuleList();
+  loadModule(0);
+}
+
+function updateProgressUI() {
+  const done = progress.filter(Boolean).length;
+  const total = progress.length;
+  const pct = Math.round(done / total * 100);
+  document.getElementById('progressText').textContent = `${done} / ${total} modul`;
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+// ---- MODULES ----
+function renderModuleList() {
+  const list = document.getElementById('moduleList');
+  let currentSection = '';
+  list.innerHTML = '';
+  MODULES.forEach((m, i) => {
+    if (m.section !== currentSection) {
+      currentSection = m.section;
+      list.innerHTML += `<div class="module-section-label">${m.section}</div>`;
+    }
+    const done = progress[i] && !m.locked;
+    const locked = m.locked;
+    const active = i === currentModule;
+    const icon = locked ? '🔒' : done ? '✓' : (i + 1);
+    const cls = `module-item${active ? ' active' : ''}${done ? ' done' : ''}${locked ? ' locked' : ''}`;
+    list.innerHTML += `
+      <div class="${cls}" id="mItem_${i}" onclick="loadModule(${i})">
+        <div class="m-icon">${icon}</div>
+        <div class="m-text">
+          <div class="m-title">${m.title}</div>
+          <div class="m-dur">${m.durasi}</div>
+        </div>
+      </div>`;
+  });
+}
+
+function loadModule(idx) {
+  const m = MODULES[idx];
+  if (m.locked) {
+    showToast('🔒 Selesaikan modul sebelumnya untuk membuka ini');
+    return;
+  }
+  currentModule = idx;
+  currentTab = 'video';
+  renderModuleList();
+  document.getElementById('currentModuleTitle').textContent = `Modul ${m.id}: ${m.title}`;
+  renderContent();
+  document.getElementById('contentArea').scrollTop = 0;
+}
+
+function renderContent() {
+  const m = MODULES[currentModule];
+  const done = progress[currentModule];
+  const hasNext = currentModule < MODULES.length - 1;
+  const hasPrev = currentModule > 0;
+  const completionBadge = done ? `<div class="completion-badge">✓ <span>Modul ini sudah kamu selesaikan</span></div>` : '';
+
+  let tabContent = '';
+  if (currentTab === 'video') {
+    const embedUrl = m.video.url || '';
+    const videoEl = embedUrl
+      ? `<iframe src="${embedUrl}" allowfullscreen></iframe>`
+      : `<div class="video-placeholder-inner"><div class="play-circle">▶</div><div style="font-size:14px;opacity:0.8">${m.video.caption || 'Video akan tersedia di sistem penuh'}</div><div style="font-size:12px;opacity:0.5;margin-top:4px">Link dikelola admin via Google Sheets</div></div>`;
+    tabContent = `
+      <div class="video-embed-wrap">${videoEl}</div>
+      <div class="video-note">📌 Jika video tidak muncul, pastikan kamu terhubung ke internet. Link video diperbarui admin di Google Sheets — refresh halaman jika perlu.</div>`;
+  } else if (currentTab === 'pdf') {
+    const pdfs = m.pdf.nama ? [m.pdf] : [];
+    tabContent = pdfs.length
+      ? pdfs.map(p => `
+        <div class="pdf-card">
+          <div class="pdf-icon">PDF</div>
+          <div class="pdf-info">
+            <div class="pdf-name">${p.nama}</div>
+            <div class="pdf-meta">${p.ukuran} · ${p.hal} halaman</div>
+          </div>
+          <a href="${p.url || '#'}" class="btn-dl" target="_blank" download>Download</a>
+        </div>`).join('')
+      : `<div style="padding:32px;text-align:center;color:var(--text-light);font-size:13px">Belum ada file PDF untuk modul ini.</div>`;
+  } else if (currentTab === 'teks') {
+    tabContent = m.teks
+      ? `<div class="teks-content">${m.teks}</div>`
+      : `<div style="padding:32px;text-align:center;color:var(--text-light);font-size:13px">Konten teks belum tersedia.</div>`;
+  }
+
+  document.getElementById('contentArea').innerHTML = `
+    <div class="module-header">
+      <div class="module-number">Modul ${m.id} dari ${MODULES.length}</div>
+      <div class="module-title-big">${m.title}</div>
+      <div class="module-meta-row">
+        <div class="module-meta-item">⏱ ${m.durasi}</div>
+        <div class="module-meta-item">📁 ${m.section}</div>
+      </div>
+    </div>
+    ${completionBadge}
+    <div class="content-tabs">
+      <button class="ctab${currentTab==='video'?' active':''}" onclick="switchTab('video')">🎬 Video</button>
+      <button class="ctab${currentTab==='pdf'?' active':''}" onclick="switchTab('pdf')">📄 PDF & Materi</button>
+      <button class="ctab${currentTab==='teks'?' active':''}" onclick="switchTab('teks')">📝 Teks</button>
+    </div>
+    <div id="tabContent">${tabContent}</div>
+    <div class="content-nav">
+      <button class="btn-prev" ${!hasPrev?'style="opacity:0.3;pointer-events:none"':''} onclick="prevModule()">← Modul Sebelumnya</button>
+      ${!done ? `<button class="btn-next-mod" onclick="markDone()">Tandai Selesai & Lanjut →</button>` : `<button class="btn-next-mod" onclick="nextModule()" ${!hasNext?'style="opacity:0.5;pointer-events:none"':''}>Modul Berikutnya →</button>`}
+    </div>`;
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  renderContent();
+}
+
+function markDone() {
+  progress[currentModule] = true;
+  // Simpan progress ke Sheets
+  if (CONFIG.scriptUrl && !CONFIG.scriptUrl.includes('YOUR_SCRIPT_ID') && currentUser) {
+    fetch(CONFIG.scriptUrl, {
+      method: 'POST', mode: 'no-cors',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ action:'updateProgress', email:currentUser.email, moduleId:MODULES[currentModule].id, done:true })
+    });
+  }
+  updateProgressUI();
+  showToast('🎉 Modul selesai! Lanjut ke modul berikutnya.');
+  // Unlock modul berikutnya
+  if (currentModule + 1 < MODULES.length) {
+    MODULES[currentModule + 1].locked = false;
+    setTimeout(() => loadModule(currentModule + 1), 800);
+  } else {
+    renderContent();
+    renderModuleList();
+  }
+}
+
+function nextModule() {
+  if (currentModule < MODULES.length - 1) loadModule(currentModule + 1);
+}
+
+function prevModule() {
+  if (currentModule > 0) loadModule(currentModule - 1);
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+function showToast(msg) {
+  const existing = document.querySelector('.portal-toast');
+  if (existing) existing.remove();
+  const t = document.createElement('div');
+  t.className = 'portal-toast';
+  t.style.cssText = 'position:fixed;bottom:24px;right:24px;background:#121c17;color:#fff;padding:12px 20px;border-radius:8px;font-size:13px;font-weight:500;z-index:9999;animation:fadeIn 0.3s';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+</script>
+</body>
+</html>
